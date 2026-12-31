@@ -30,21 +30,43 @@ app.post("/api/v1/signinp", (req,res)=>{
 })
 
 // Avatars
-app.post("/api/v1/avatar", (req,res)=>{
+app.post("/api/v1/avatar",async (req,res)=>{
     const {success, data} = CreateAvatarSchema.safeParse(req.body);
     if(!success){
         res.status(403).json({
             message:"wrong input data"
-        })
+        });
+        return
     }
-    
-})
-app.get("/api/v1/avatar/:avatarId", (req,res)=>{
 
-})
-app.get("/api/v1/avatars", (req,res)=>{
+    // putting dummy data in the database for the avatar
+    await prisma.avatar.create({
+        data:{
+            userId:"1",
+            name: req.body.name
+        }
+    })
+    res.json();
+});
 
+// putting d
+app.get("/api/v1/avatar/:avatarId", async (req,res)=>{
+    const avatar = await prisma.avatar.findMany({
+        where:{
+            userId : "1",
+        }
+    })
+    res.json({avatar})
 })
+
+app.get("/api/v1/avatars",async (req,res)=>{
+    const avatars = await prisma.avatar.findMany({
+        where: {
+            userId: "1"
+        }
+    })
+    res.json({avatars})
+});
 
 // Videos
 app.post("/api/v1/video", (req,res)=>{
